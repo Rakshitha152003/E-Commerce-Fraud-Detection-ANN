@@ -86,3 +86,12 @@ cd E-Commerce-Fraud-Detection-ANN
 pip install -r requirements.txt
 streamlit run app.py
 ```
+
+---
+
+## 👩‍💻 Author
+
+**Madishetti Rakshitha**
+
+- **GitHub:** [github.com/Rakshitha152003](https://github.com/Rakshitha152003)
+- **LinkedIn:** [linkedin.com/in/madishetti-rakshitha](https://www.linkedin.com/in/madishetti-rakshitha/)

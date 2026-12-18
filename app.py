@@ -390,7 +390,9 @@ if submitted:
 st.divider()
 
 st.markdown(
-    "<center>Developed using Python, TensorFlow, "
-    "Artificial Neural Networks and Streamlit</center>",
+    "<center>Developed by <b>Madishetti Rakshitha</b> using Python, TensorFlow, "
+    "Artificial Neural Networks and Streamlit · "
+    "<a href='https://github.com/Rakshitha152003' target='_blank'>GitHub</a> · "
+    "<a href='https://www.linkedin.com/in/madishetti-rakshitha/' target='_blank'>LinkedIn</a></center>",
     unsafe_allow_html=True
 )
