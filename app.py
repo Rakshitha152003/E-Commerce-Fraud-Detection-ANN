@@ -114,9 +114,18 @@ SAMPLE_PRESETS = {
 }
 
 
+PRESET_LABELS = {
+    "legit": "✅ Legitimate Sample",
+    "fraud": "⚠️ Fraudulent Sample",
+    "new_user": "🆕 New / Unseen Customer",
+}
+
+
 def apply_preset(preset_key: str):
     for field, val in SAMPLE_PRESETS[preset_key].items():
         st.session_state[field] = val
+    st.session_state["active_preset"] = preset_key
+    st.session_state["run_prediction"] = True
 
 
 def parse_ip_to_numeric(raw_ip: str):
@@ -139,6 +148,10 @@ def parse_ip_to_numeric(raw_ip: str):
 for k, v in SAMPLE_PRESETS["legit"].items():
     if k not in st.session_state:
         st.session_state[k] = v
+if "active_preset" not in st.session_state:
+    st.session_state["active_preset"] = "legit"
+if "run_prediction" not in st.session_state:
+    st.session_state["run_prediction"] = False
 
 
 # --------------------------------------------------
@@ -171,91 +184,94 @@ with preset_col3:
         args=("new_user",),
     )
 
-with st.form("fraud_detection_form"):
+if st.session_state.get("active_preset") in PRESET_LABELS:
+    st.info(f"Active preset: **{PRESET_LABELS[st.session_state['active_preset']]}** (you can edit any field below and click Predict)")
 
-    col1, col2 = st.columns(2)
+col1, col2 = st.columns(2)
 
-    with col1:
+with col1:
 
-        purchase_value = st.number_input(
-            "Purchase Value ($)",
-            min_value=0.0,
-            step=10.0,
-            key="purchase_value",
-        )
-
-        age = st.number_input(
-            "Customer Age",
-            min_value=1,
-            max_value=120,
-            key="age",
-        )
-
-        sex = st.selectbox(
-            "Gender",
-            ["M", "F"],
-            key="sex",
-        )
-
-        source = st.selectbox(
-            "Traffic Source",
-            ["SEO", "Ads", "Direct"],
-            key="source",
-        )
-
-        browser = st.selectbox(
-            "Browser",
-            ["Chrome", "Safari", "IE", "FireFox", "Opera"],
-            key="browser",
-        )
-
-    with col2:
-
-        device_id = st.text_input(
-            "Device ID (optional)",
-            placeholder="Leave blank for new device, or e.g. QVPSPJUOCKZAR",
-            help="Used to look up how often this device appeared in historical transactions. Leave blank to treat as a new/unseen device (frequency = 0).",
-            key="device_id",
-        )
-
-        ip_address = st.text_input(
-            "IP Address (optional)",
-            placeholder="Leave blank, enter IPv4 (192.168.1.1), or numeric IP",
-            help="Supports standard IPv4 addresses, numeric dataset IPs, or blank for an unseen IP (frequency = 0).",
-            key="ip_address",
-        )
-
-        signup_date = st.date_input(
-            "Account Signup Date",
-            key="signup_date",
-        )
-
-        signup_time = st.time_input(
-            "Account Signup Time",
-            key="signup_time",
-        )
-
-        purchase_date = st.date_input(
-            "Purchase Date",
-            key="purchase_date",
-        )
-
-        purchase_time = st.time_input(
-            "Purchase Time",
-            key="purchase_time",
-        )
-
-    submitted = st.form_submit_button(
-        "🔍 Predict Transaction",
-        use_container_width=True
+    purchase_value = st.number_input(
+        "Purchase Value ($)",
+        min_value=0.0,
+        step=10.0,
+        key="purchase_value",
     )
+
+    age = st.number_input(
+        "Customer Age",
+        min_value=1,
+        max_value=120,
+        key="age",
+    )
+
+    sex = st.selectbox(
+        "Gender",
+        ["M", "F"],
+        key="sex",
+    )
+
+    source = st.selectbox(
+        "Traffic Source",
+        ["SEO", "Ads", "Direct"],
+        key="source",
+    )
+
+    browser = st.selectbox(
+        "Browser",
+        ["Chrome", "Safari", "IE", "FireFox", "Opera"],
+        key="browser",
+    )
+
+with col2:
+
+    device_id = st.text_input(
+        "Device ID (optional)",
+        placeholder="Leave blank for new device, or e.g. QVPSPJUOCKZAR",
+        help="Used to look up how often this device appeared in historical transactions. Leave blank to treat as a new/unseen device (frequency = 0).",
+        key="device_id",
+    )
+
+    ip_address = st.text_input(
+        "IP Address (optional)",
+        placeholder="Leave blank, enter IPv4 (192.168.1.1), or numeric IP",
+        help="Supports standard IPv4 addresses, numeric dataset IPs, or blank for an unseen IP (frequency = 0).",
+        key="ip_address",
+    )
+
+    signup_date = st.date_input(
+        "Account Signup Date",
+        key="signup_date",
+    )
+
+    signup_time = st.time_input(
+        "Account Signup Time",
+        key="signup_time",
+    )
+
+    purchase_date = st.date_input(
+        "Purchase Date",
+        key="purchase_date",
+    )
+
+    purchase_time = st.time_input(
+        "Purchase Time",
+        key="purchase_time",
+    )
+
+predict_clicked = st.button(
+    "🔍 Predict Transaction",
+    type="primary",
+    use_container_width=True
+)
 
 
 # --------------------------------------------------
 # 6. FEATURE ENGINEERING AND PREDICTION
 # --------------------------------------------------
 
-if submitted:
+if predict_clicked or st.session_state.get("run_prediction", False):
+    st.session_state["run_prediction"] = False
 
     try:
 
